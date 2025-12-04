@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ondas de Concentração - TCC</title>
+    
+    <!-- Importa TailwindCSS via CDN para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Estilos customizados para o projeto -->
+    <style>
+        /* Estilo para o tema escuro */
+        html[data-theme="dark"] {
+            background-color: #1a202c;
+            color: #e2e8f0;
+        }
+        
+        /* Estilo da área que simula a onda sonora */
+        .waveform {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        /* Animação da onda que se move da esquerda para a direita */
+        .wave {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            animation: wave 4s infinite ease-in-out;
+        }
+        
+        /* Definição da animação da onda */
+        @keyframes wave {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        /* Animação para efeito de fade-in */
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Estilo para o círculo do Pomodoro */
+        .timer-circle {
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            animation: countdown 1500s linear infinite;
+        }
+        
+        /* Animação para a contagem regressiva do círculo */
+        @keyframes countdown {
+            to { stroke-dashoffset: 0; }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900 transition-all duration-300" data-theme="light">
+    
+    <!-- Container principal do site -->
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        
+        <!-- Cabeçalho com título, descrição e botão para alternar tema -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold mb-4 text-indigo-600">SONORA</h1>
+            <p class="text-lg text-gray-600 dark:text-gray-300">Site para aprimorar foco com ondas sonoras e Pomodoro Timer</p>
+            <button id="theme-toggle" class="mt-4 px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition">Alternar Tema</button>
+        </header>
+        
+        <!-- Seção para seleção da onda sonora -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Selecione uma Onda Sonora para reproduzir</h2>
+            
+            <!-- Opções de ondas sonoras -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Opção Ruído Branco -->
+                <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition cursor-pointer sound-option" data-sound="white">
+                    <div class="waveform mb-4"><div class="wave"></div></div>
+                    <h3 class="text-lg font-medium">Ruído Branco</h3>
+                    <p class="text-sm text-gray-500">Ruído constante para mascarar distrações.</p>
+                </div>
+                
+                <!-- Opção Ruído Rosa -->
+                <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition cursor-pointer sound-option" data-sound="pink">
+                    <div class="waveform mb-4"><div class="wave"></div></div>
+                    <h3 class="text-lg font-medium">Ruído Rosa</h3>
+                    <p class="text-sm text-gray-500">Melhora a qualidade do sono, alivia zumbidos no ouvido.</p>
+                </div>
+                
+                <!-- Opção Onda de 40Hz -->
+                <div class="p-4 bg-white rounded-lg shadow-md hover:shadow-lg transition cursor-pointer sound-option" data-sound="40hz">
+                    <div class="waveform mb-4"><div class="wave"></div></div>
+                    <h3 class="text-lg font-medium">Onda de 40Hz</h3>
+                    <p class="text-sm text-gray-500">Frequência para concentração, melhorar o foco e a memória.</p>
+                </div>
+            </div>
+            
+            <!-- Controle de volume para o som -->
+            <div class="mt-4 flex items-center">
+                <label class="mr-2">Volume:</label>
+                <input type="range" min="0" max="1" step="0.1" value="0.5" id="volume" class="slider w-full">
+            </div>
+            
+            <!-- Botão para tocar ou pausar a onda sonora -->
+            <button id="play-pause" class="mt-4 px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition">Reproduzir Onda</button>
+        </section>
+        
+        <!-- Seção do Pomodoro Timer -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Pomodoro Timer</h2>
+            
+            <!-- Visual circular do timer -->
+            <div class="text-center">
+                <div class="relative w-48 h-48 mx-auto mb-4">
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 100 100">
+                        <!-- Círculo de fundo cinza -->
+                        <circle cx="50" cy="50" r="45" class="stroke-gray-300 fill-none" stroke-width="8"></circle>
+                        <!-- Círculo animado que representa o tempo restante -->
+                        <circle cx="50" cy="50" r="45" class="stroke-indigo-500 fill-none" stroke-width="8" id="timer-circle" style="stroke-dasharray: 283; stroke-dashoffset: 283;"></circle>
+                    </svg>
+                    
+                    <!-- Texto do tempo restante no centro do círculo -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span id="timer-display" class="text-2xl font-bold text-gray-900 dark:text-yellow-400 dark:font-extrabold">25:00</span>
+                    </div>
+                </div>
+                
+                <!-- Botões para iniciar foco, pausas e resetar -->
+                <button id="start-timer" class="px-8 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition">Iniciar Foco (25 min)</button>
+                <button id="short-break" class="ml-4 px-8 py-3 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition">Pausa Curta (5 min)</button>
+                <button id="long-break" class="ml-4 px-8 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition">Pausa Longa (15 min)</button>
+                <button id="reset-timer" class="ml-4 px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition">Reset</button>
+            </div>
+        </section>
+        
+        <!-- Seção com dicas de estudo -->
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold mb-4">Dicas de Estudo</h2>
+            
+            <div class="p-4 bg-white rounded-lg shadow-md">
+                <p class="text-sm text-gray-500">Selecione uma categoria para dicas personalizadas:</p>
+                
+                <!-- Select para escolher categoria de dicas -->
+                <select id="hints-category" class="mt-2 p-2 border rounded">
+                    <option value="focus">Focar em Tarefas</option>
+                    <option value="break">Durante Pausas</option>
+                    <option value="productivity">Produtividade Geral</option>
+                </select>
+                
+                <!-- Área onde a dica será exibida -->
+                <p id="hint-text" class="mt-4 p-2 bg-gray-100 rounded">Selecione uma categoria para ver uma dica...</p>
+            </div>
+        </section>
+        
+        <!-- Rodapé simples com informações do projeto -->
+        <footer class="text-center text-gray-500 text-sm">
+            <p>Projeto de TCC - Ondas para Concentração. Desenvolvimento com HTML, CSS, JavaScript e TailwindCSS.</p>
+        </footer>
+    </div>
+
+    <!-- Script JavaScript para funcionalidades do site -->
+    <script>
+        // Controle do tema claro/escuro
+        const themeToggle = document.getElementById('theme-toggle');
+        themeToggle.addEventListener('click', () => {
+            const body = document.body;
+            // Alterna classes para tema dark e light
+            body.classList.toggle('dark');
+            body.classList.toggle('bg-gray-100', !body.classList.contains('dark'));
+            body.classList.toggle('bg-gray-900', body.classList.contains('dark'));
+        });
+        
+        // Variáveis para o contexto de áudio e elementos de som
+        let audioContext, gainNode;
+        let currentSource = null;
+        
+        // Inicializa o contexto de áudio (Web Audio API)
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new AudioContext();
+            }
+        }
+        
+        // Função para gerar ruído branco ou rosa
+        function generateNoise(type) {
+            const bufferSize = audioContext.sampleRate * 4; // 4 segundos de áudio
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                let factor = 1;
+                if (type === 'pink') {
+                    factor = Math.random() * 2 - 1;
+                } else { // white noise
+                    factor = Math.random() * 2 - 1;
+                }
+                output[i] = factor;
+            }
+            return buffer;
+        }
+        
+        // Função para gerar onda senoidal pura de 40Hz
+        function generateSineWave(frequency) {
+            const sampleRate = audioContext.sampleRate;
+            const bufferSize = sampleRate * 4; // 4 segundos
+            const buffer = audioContext.createBuffer(1, bufferSize, sampleRate);
+            const output = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = Math.sin(2 * Math.PI * frequency * (i / sampleRate));
+            }
+            return buffer;
+        }
+        
+        // Função para tocar o som selecionado
+        function playSound(soundType) {
+            if (!audioContext) initAudio();
+            stopSound(); // Para som anterior, se houver
+            
+            let buffer;
+            if (soundType === '40hz') {
+                buffer = generateSineWave(40);
+            } else {
+                buffer = generateNoise(soundType);
+            }
+            
+            const source = audioContext.createBufferSource();
+            source.buffer = buffer;
+            
+            gainNode = audioContext.createGain();
+            gainNode.gain.value = document.getElementById('volume').value;
+            
+            source.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            source.loop = true;
+            source.start();
+            
+            currentSource = source;
+        }
+        
+        // Função para parar o som atual
+        function stopSound() {
+            if (currentSource) {
+                currentSource.stop();
+                currentSource.disconnect();
+                currentSource = null;
+            }
+        }
+        
+        // Controle do botão play/pause da onda sonora
+        document.getElementById('play-pause').addEventListener('click', (e) => {
+            const btn = e.target;
+            if (btn.textContent === 'Tocar Onda') {
+                if (!selectedSound) return alert('Selecione uma onda sonora primeiro!');
+                playSound(selectedSound);
+                btn.textContent = 'Pausar Onda';
+            } else {
+                stopSound();
+                btn.textContent = 'Tocar Onda';
+            }
+        });
+        
+        // Ajusta o volume do som em tempo real
+        document.getElementById('volume').addEventListener('input', (e) => {
+            if (gainNode) gainNode.gain.value = e.target.value;
+        });
+        
+        // Variável para armazenar a onda sonora selecionada
+        let selectedSound = null;
+        
+        // Evento para selecionar a onda sonora clicando nas opções
+        document.querySelectorAll('.sound-option').forEach(option => {
+            option.addEventListener('click', () => {
+                selectedSound = option.dataset.sound;
+                // Remove destaque de todas as opções
+                document.querySelectorAll('.sound-option').forEach(o => o.classList.remove('bg-indigo-100'));
+                // Adiciona destaque na opção selecionada
+                option.classList.add('bg-indigo-100');
+            });
+        });
+        
+        // Variáveis para o timer Pomodoro
+        let timerInterval;
+        let timeLeft;
+        // Duração em segundos para foco e pausas
+        const sessions = { focus: 25 * 60, shortBreak: 5 * 60, long: 15 * 60 };
+        
+        // Função para iniciar o timer com o tempo especificado
+        function startTimer(seconds) {
+            if (timerInterval) clearInterval(timerInterval);
+            timeLeft = seconds;
+            updateDisplay();
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0) {
+                    timeLeft--;
+                    updateDisplay();
+                } else {
+                    clearInterval(timerInterval);
+                    alert('Tempo acabou! Hora de pausar.');
+                }
+            }, 1000);
+        }
+        
+        // Atualiza o display do timer e o círculo animado
+        function updateDisplay() {
+            const min = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+            const sec = (timeLeft % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').textContent = `${min}:${sec}`;
+            
+            const circle = document.getElementById('timer-circle');
+            // Calcula o deslocamento do traçado do círculo para animar o progresso
+            const total = sessions.focus; // Usamos foco como base para animação
+            const offset = (283 * (total - timeLeft)) / total;
+            circle.style.strokeDashoffset = 283 - offset;
+        }
+        
+        // Eventos para os botões do timer Pomodoro
+        document.getElementById('start-timer').addEventListener('click', () => startTimer(sessions.focus));
+        document.getElementById('short-break').addEventListener('click', () => startTimer(sessions.shortBreak));
+        document.getElementById('long-break').addEventListener('click', () => startTimer(sessions.long));
+        document.getElementById('reset-timer').addEventListener('click', () => {
+            clearInterval(timerInterval);
+            timeLeft = sessions.focus;
+            updateDisplay();
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283;
+            document.getElementById('timer-display').textContent = '25:00';
+        });
+        
+        // Objeto com dicas de estudo para cada categoria
+        const hints = {
+            focus: [
+                "Mantenha a respiração calma.",
+                "Anote o que precisa fazer.",
+                "Desligue notificações."
+            ],
+            break: [
+                "Alongue-se um pouco.",
+                "Beba água.",
+                "Olhe para algo distante."
+            ],
+            productivity: [
+                "Planeje seu dia.",
+                "Use a técnica Pomodoro.",
+                "Priorize três tarefas principais."
+            ]
+        };
+        
+        // Atualiza a dica exibida ao mudar a categoria selecionada
+        document.getElementById('hints-category').addEventListener('change', (e) => {
+            const category = e.target.value;
+            const randomHint = hints[category][Math.floor(Math.random() * hints[category].length)];
+            document.getElementById('hint-text').textContent = randomHint;
+        });
+    </script>
+</body>
+</html>
